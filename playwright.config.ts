@@ -38,22 +38,8 @@ export default defineConfig({
   /* Configure projects for major browsers */
   projects: [
     {
-      name: 'setup',
-      testMatch: /auth\.setup\.ts/,
-    },
-    {
-      name: 'login',
-      testMatch: /auth\/login\.spec\.ts/,
+      name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
-    },
-    {
-      name: 'pim',
-      testMatch: /PIM\/employee-crud\.spec\.ts/,
-      dependencies: ['setup'],
-      use: {
-        ...devices['Desktop Chrome'],
-        storageState: authFile,
-      },
     },
 
     // {
