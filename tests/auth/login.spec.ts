@@ -45,6 +45,7 @@ test.describe('OrangeHRM - Login Tests', () => {
         }
     ];
     // * PARAMETERIZED TESTS allow to run the same test logic with different sets of data, reducing repeatability
+    // ! Equivalent partioning because both tests have the same expected outcome (error message) and the only difference is the input data (username or password)
     for (const invalidCredentials of invalidCredentialCases) {
         test(`${invalidCredentials.id} - ${invalidCredentials.title}`, async () => {
 

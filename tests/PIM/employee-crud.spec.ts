@@ -3,6 +3,15 @@ import { test, expect } from '@playwright/test';
 import { LoginPage } from '../../pages/login.page';
 import { EmployeePage } from '../../pages/employee.page';
 
+interface RandomUserApiResponse {
+    results?: Array<{
+        name?: {
+            first?: string;
+            last?: string;
+        };
+    }>;
+}
+
 test.describe('PIM - Add Employee Tests', () => {
 
     let loginPage: LoginPage;
@@ -18,11 +27,23 @@ test.describe('PIM - Add Employee Tests', () => {
 
     });
 
-    test('PIM-001 - Add employee with valid details', async () => {
+    test('PIM-001 - Add employee with valid details', async ({ request }) => {
 
         // Arrange
-        const firstName = `Winter${Date.now()}`;
-        const lastName = 'Wizzt';
+        const response = await request.get(
+            'https://randomuser.me/api/?inc=name&nat=us',
+            { timeout: 10_000 }
+        );
+        expect(response.ok(), 'Random User API request should succeed').toBeTruthy();
+
+        const data = await response.json() as RandomUserApiResponse;
+        const randomName = data.results?.[0]?.name;
+        if (typeof randomName?.first !== 'string' || typeof randomName.last !== 'string') {
+            throw new Error('Random User API response did not contain first and last names.');
+        }
+
+        const firstName = randomName.first;
+        const lastName = randomName.last;
         const employeeName = `${firstName} ${lastName}`;
 
         // Act - Navigate to Add Employee
