@@ -30,37 +30,41 @@ test.describe('OrangeHRM - Login Tests', () => {
         });
     });
 
-    test('LOGIN-002 - Login with invalid username', async () => {
+    const invalidCredentialCases = [
+        {
+            id: 'LOGIN-002',
+            title: 'Login with invalid username',
+            username: 'InvalidUser',
+            password: 'admin123'
+        },
+        {
+            id: 'LOGIN-003',
+            title: 'Login with invalid password',
+            username: 'Admin',
+            password: 'wrongPassword'
+        }
+    ];
+    // * PARAMETERIZED TESTS allow to run the same test logic with different sets of data, reducing repeatability
+    for (const invalidCredentials of invalidCredentialCases) {
+        test(`${invalidCredentials.id} - ${invalidCredentials.title}`, async () => {
 
-        await test.step('Enter invalid username and valid password', async () => {
-            await loginPage.login('InvalidUser', 'admin123');
+            await test.step('Enter invalid credentials', async () => {
+                await loginPage.login(
+                    invalidCredentials.username,
+                    invalidCredentials.password
+                );
+            });
+
+            await test.step('Verify authentication error', async () => {
+
+                await expect(loginPage.errorMessage).toBeVisible();
+
+                await expect(loginPage.errorMessage)
+                    .toContainText('Invalid credentials');
+
+            });
         });
-
-        await test.step('Verify authentication error', async () => {
-
-            await expect(loginPage.errorMessage).toBeVisible();
-
-            await expect(loginPage.errorMessage)
-                .toContainText('Invalid credentials');
-
-        });
-    });
-
-    test('LOGIN-003 - Login with invalid password', async () => {
-
-        await test.step('Enter valid username and invalid password', async () => {
-            await loginPage.login('Admin', 'wrongPassword');
-        });
-
-        await test.step('Verify authentication error', async () => {
-
-            await expect(loginPage.errorMessage).toBeVisible();
-
-            await expect(loginPage.errorMessage)
-                .toContainText('Invalid credentials');
-
-        });
-    });
+    }
 
     test('LOGIN-004 - Login with empty credentials', async () => {
 
