@@ -10,6 +10,7 @@ export class EmployeePage {
     readonly lastNameInput: Locator;
     readonly employeeIdInput: Locator;
     readonly saveButton: Locator;
+    readonly fieldErrorMessages: Locator;
 
     // Employee list locators
     readonly employeeNameSearch: Locator;
@@ -41,6 +42,10 @@ export class EmployeePage {
         this.saveButton = page.getByRole('button', {
             name: 'Save'
         });
+
+        this.fieldErrorMessages = page.locator(
+            '.oxd-input-field-error-message'
+        );
 
         // Employee list
         this.employeeNameSearch = page.getByPlaceholder(
@@ -114,5 +119,14 @@ export class EmployeePage {
         return this.employeeRows.filter({
             hasText: employeeName
         });
+    }
+
+    getRequiredNameError(field: 'firstName' | 'lastName'): Locator {
+        const input = field === 'firstName' ? this.firstNameInput : this.lastNameInput;
+
+        return this.page
+            .locator('.oxd-input-group')
+            .filter({ has: input })
+            .getByText('Required');
     }
 }
