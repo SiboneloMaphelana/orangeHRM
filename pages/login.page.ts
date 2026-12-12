@@ -13,7 +13,6 @@ export class LoginPage {
     this.password = page.getByRole("textbox", { name: "Password" });
     this.loginButton = page.getByRole("button", { name: "Login" });
     this.errorMessage = page.getByRole("alert");
-    //this.errorMessage = page.locator("span.oxd-text oxd-text--span oxd-input-field-error-message oxd-input-group__message");
   }
 
   async navigate() {
