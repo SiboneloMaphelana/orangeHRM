@@ -16,7 +16,7 @@ export class LoginPage {
   }
 
   async navigate() {
-    await this.page.goto("/");
+    await this.page.goto("/", { waitUntil: "domcontentloaded" });
   }
 
   async login(username: string, password: string) {
@@ -25,12 +25,6 @@ export class LoginPage {
     await this.password.fill(password);
     await this.loginButton.click();
   };
-
-  async logout() {
-    await this.page.locator(".oxd-userdropdown-tab").click();
-    await this.page.getByRole("menuitem", { name: "Logout" }).click();
-    await this.username.waitFor({ state: "visible" });
-  }
 
   async getErrorMessage() {
     return this.errorMessage.textContent();

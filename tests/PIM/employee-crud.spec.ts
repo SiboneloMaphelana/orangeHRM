@@ -1,144 +1,117 @@
-import { test, expect } from "@playwright/test";
-import { LoginPage } from "../../pages/login.page";
+import { expect, test } from "@playwright/test";
 import { EmployeePage } from "../../pages/employee.page";
-import { ErrorsHelper } from "../../helpers/errors.helpers";
-import {
-  generateRandomEmployeeNumber,
-  getRandomEmployeeData,
-} from "../../helpers/employee.helpers";
+import { LoginPage } from "../../pages/login.page";
+import { createEmployeeData } from "../../helpers/employee.helpers";
 
-test.describe("PIM - Add Employee Tests", () => {
-  let loginPage: LoginPage;
+test.describe("PIM - Employee CRUD", () => {
   let employeePage: EmployeePage;
 
   test.beforeEach(async ({ page }) => {
-    loginPage = new LoginPage(page);
+    const loginPage = new LoginPage(page);
     employeePage = new EmployeePage(page);
+
     await loginPage.navigate();
     await loginPage.login("Admin", "admin123");
-  });
-
-  test("PIM-001 - Add employee with valid details", async ({ request }) => {
-    const { firstName, lastName } = await getRandomEmployeeData(request);
-    const employeeName = `${firstName} ${lastName}`;
-    const employeeId = generateRandomEmployeeNumber();
-
-    // Act - Navigate to Add Employee
-    await test.step("Navigate to Add Employee", async () => {
-      await employeePage.navigateToPIM();
-      await employeePage.navigateToAddEmployee();
-    });
-
-    // Act - Create employee
-    await test.step("Enter employee details and save", async () => {
-      await employeePage.addEmployee(firstName, lastName, employeeId, undefined);
-    });
-
-    // Assert - Verify successful creation
-    await test.step("Verify employee creation", async () => {
-      await expect(employeePage.successMessage).toBeVisible();
-    });
-
-    // Act - Search for the created employee
-    await test.step("Search for the newly created employee", async () => {
-      await employeePage.navigateToEmployeeList();
-
-      await employeePage.searchEmployee(employeeName);
-    });
-
-    // Assert - Verify employee exists
-    await test.step("Verify employee appears in search results", async () => {
-      const employeeRow = employeePage.getEmployeeRow(employeeName);
-      await expect(employeeRow).toBeVisible();
-    });
-  });
-
-  test("PIM-002 - Add employee with middle name", async ({ request }) => {
-    const { firstName, lastName } = await getRandomEmployeeData(request);
-    const middleName = "Zwane";
-    const employeeName = `${firstName} ${middleName} ${lastName}`;
-    const employeeId = generateRandomEmployeeNumber();
-
     await employeePage.navigateToPIM();
-    await employeePage.navigateToAddEmployee();
-    await employeePage.addEmployee(firstName, lastName, employeeId, middleName);
-
-    await expect(employeePage.successMessage).toBeVisible();
-
-    // Act - Search for the created employee
-    await test.step("Search for the newly created employee", async () => {
-      await employeePage.navigateToEmployeeList();
-
-      await employeePage.searchEmployee(employeeName);
-    });
-
-    // Assert - Verify employee exists
-    await test.step("Verify employee appears in search results", async () => {
-      const employeeRow = employeePage.getEmployeeRow(employeeName);
-
-      await expect(employeeRow).toBeVisible();
-      await expect(employeeRow).toContainText(middleName);
-    });
   });
 
-  test("PIM-003 - Add employee with manually supplied employee ID", async ({
-    request,
-  }) => {
-    const { firstName, lastName } = await getRandomEmployeeData(request);
-    const employeeName = `${firstName} ${lastName}`;
+  test("PIM-001 - Add employee with valid details", async () => {
+    const employee = createEmployeeData();
+    const employeeName = `${employee.firstName} ${employee.lastName}`;
 
-    await employeePage.navigateToPIM();
     await employeePage.navigateToAddEmployee();
-    test.skip(
-      !(await employeePage.employeeIdInput.isEditable()),
-      "Employee ID field is not editable",
+    await employeePage.addEmployee(
+      employee.firstName,
+      employee.lastName,
+      employee.employeeId,
     );
-
-    const employeeId = generateRandomEmployeeNumber();
-    await employeePage.addEmployee(firstName, lastName, employeeId, undefined);
-
     await expect(employeePage.successMessage).toBeVisible();
-    await expect(employeePage.employeeIdInput).toHaveValue(employeeId);
+
     await employeePage.navigateToEmployeeList();
     await employeePage.searchEmployee(employeeName);
-    await expect(employeePage.getEmployeeRow(employeeName)).toContainText(
-      employeeId,
-    );
+
+    const row = employeePage.getEmployeeRowById(employee.employeeId);
+    await expect(row).toBeVisible();
+    await expect(row).toContainText(employee.firstName);
+    await expect(row).toContainText(employee.lastName);
   });
 
-  const missingRequiredNameCases = [
+  test("PIM-002 - Add employee with middle name", async () => {
+    const employee = createEmployeeData();
+    const employeeName = `${employee.firstName} ${employee.middleName} ${employee.lastName}`;
+
+    await employeePage.navigateToAddEmployee();
+    await employeePage.addEmployee(
+      employee.firstName,
+      employee.lastName,
+      employee.employeeId,
+      employee.middleName,
+    );
+    await expect(employeePage.successMessage).toBeVisible();
+
+    await employeePage.navigateToEmployeeList();
+    await employeePage.searchEmployee(employeeName);
+
+    const row = employeePage.getEmployeeRowById(employee.employeeId);
+    await expect(row).toBeVisible();
+    await expect(row).toContainText(employee.firstName);
+    await expect(row).toContainText(employee.middleName);
+    await expect(row).toContainText(employee.lastName);
+  });
+
+  test("PIM-003 - Add employee with manually supplied employee ID", async () => {
+    const employee = createEmployeeData();
+    const employeeName = `${employee.firstName} ${employee.lastName}`;
+
+    await employeePage.navigateToAddEmployee();
+    await expect(employeePage.employeeIdInput).toBeEditable();
+    await employeePage.addEmployee(
+      employee.firstName,
+      employee.lastName,
+      employee.employeeId,
+    );
+    await expect(employeePage.successMessage).toBeVisible();
+
+    await employeePage.navigateToEmployeeList();
+    await employeePage.searchEmployee(employeeName);
+
+    const row = employeePage.getEmployeeRowById(employee.employeeId);
+    await expect(row).toBeVisible();
+    await expect(row).toContainText(employee.employeeId);
+    await expect(row).toContainText(employee.firstName);
+  });
+
+  const requiredNameCases = [
     {
       id: "PIM-004",
-      title: "Add employee without first name",
+      title: "Reject employee without a first name",
       firstName: "",
-      lastName: "Gana",
-      employeeId: generateRandomEmployeeNumber(),
-      requiredInput: "firstName",
+      lastName: "ValidLastName",
+      requiredField: "firstName",
     },
     {
       id: "PIM-005",
-      title: "Add employee without last name",
-      firstName: "Paul",
+      title: "Reject employee without a last name",
+      firstName: "ValidFirstName",
       lastName: "",
-      employeeId: generateRandomEmployeeNumber(),
-      requiredInput: "lastName",
+      requiredField: "lastName",
     },
   ] as const;
 
-  // * PARAMETERIZED TESTS allow to run the same test logic with different sets of data, reducing repeatability
-  // ! Equivalent partitioning because both tests have the same expected outcome (error message) and the only difference is the input data (first name or last name)
-  for (const missingNameCase of missingRequiredNameCases) {
-    test(`${missingNameCase.id} - ${missingNameCase.title}`, async () => {
-      await employeePage.navigateToPIM();
+  for (const scenario of requiredNameCases) {
+    test(`${scenario.id} - ${scenario.title}`, async () => {
+      const employee = createEmployeeData();
+
       await employeePage.navigateToAddEmployee();
-      await employeePage.addEmployee(
-        missingNameCase.firstName,
-        missingNameCase.lastName,
-        missingNameCase.employeeId,
+      await employeePage.fillEmployeeForm(
+        scenario.firstName,
+        scenario.lastName,
+        employee.employeeId,
       );
+      await employeePage.saveButton.click();
 
       await expect(
-        employeePage.getRequiredNameError(missingNameCase.requiredInput),
+        employeePage.getRequiredNameError(scenario.requiredField),
       ).toBeVisible();
       await expect(employeePage.fieldErrorMessages).toHaveCount(1);
     });

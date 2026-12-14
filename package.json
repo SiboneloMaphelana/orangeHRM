@@ -3,7 +3,9 @@
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
-  "scripts": {},
+  "scripts": {
+    "test:pim": "playwright test tests/PIM/employee-crud.spec.ts --project=chromium --workers=1"
+  },
   "keywords": [],
   "author": "",
   "license": "ISC",

@@ -1,45 +1,20 @@
-import { expect, type APIRequestContext } from "@playwright/test";
+import { randomBytes } from "node:crypto";
 
-interface RandomUserApiResponse {
-  results?: Array<{
-    name?: {
-      first?: string;
-      last?: string;
-    };
-  }>;
+export interface EmployeeData {
+  firstName: string;
+  middleName: string;
+  lastName: string;
+  employeeId: string;
 }
 
-
-export async function getRandomEmployeeData(request: APIRequestContext) {
-  const response = await request.get(
-    "https://randomuser.me/api/?inc=name&nat=us&results=1",
-    { timeout: 10_000 },
-  );
-  expect(
-    response.ok(),
-    "Random User API request should succeed",
-  ).toBeTruthy();
-
-  const data = (await response.json()) as RandomUserApiResponse;
-  const firstPerson = data.results?.[0]?.name;
-  if (
-    typeof firstPerson?.first !== "string" ||
-    typeof firstPerson.last !== "string"
-  ) {
-    throw new Error(
-      "Random User API response did not contain the required names.",
-    );
-  }
+/** Generate local, isolated data so tests do not depend on a third-party API. */
+export function createEmployeeData(): EmployeeData {
+  const suffix = randomBytes(4).toString("hex").toUpperCase();
 
   return {
-    firstName: firstPerson.first,
-    lastName: firstPerson.last,
+    firstName: `Pim${suffix}`,
+    middleName: `Mid${suffix}`,
+    lastName: `Test${suffix}`,
+    employeeId: suffix,
   };
-}
-
-export function generateRandomEmployeeNumber(): string {
-  const characters = "0123456789abcdefghijklmnopqrstuvwxyz";
-  return Array.from({ length: 4 }, () =>
-    characters.charAt(Math.floor(Math.random() * characters.length)),
-  ).join("");
 }

@@ -1,130 +1,92 @@
-
-import { expect, Page, Locator } from '@playwright/test';
+import { type Locator, type Page } from "@playwright/test";
 
 export class EmployeePage {
-    readonly page: Page;
+  readonly page: Page;
+  readonly firstNameInput: Locator;
+  readonly middleNameInput: Locator;
+  readonly lastNameInput: Locator;
+  readonly employeeIdInput: Locator;
+  readonly saveButton: Locator;
+  readonly fieldErrorMessages: Locator;
+  readonly employeeNameSearch: Locator;
+  readonly searchButton: Locator;
+  readonly employeeRows: Locator;
+  readonly successMessage: Locator;
 
-    // Employee form locators
-    readonly firstNameInput: Locator;
-    readonly middleNameInput: Locator;
-    readonly lastNameInput: Locator;
-    readonly employeeIdInput: Locator;
-    readonly saveButton: Locator;
-    readonly fieldErrorMessages: Locator;
+  constructor(page: Page) {
+    this.page = page;
+    this.firstNameInput = page.getByRole("textbox", { name: "First Name" });
+    this.middleNameInput = page.getByRole("textbox", { name: "Middle Name" });
+    this.lastNameInput = page.getByRole("textbox", { name: "Last Name" });
+    this.employeeIdInput = page
+      .locator(".oxd-input-group")
+      .filter({ hasText: "Employee Id" })
+      .getByRole("textbox");
+    this.saveButton = page.getByRole("button", { name: "Save" });
+    this.fieldErrorMessages = page.locator(".oxd-input-field-error-message");
 
-    // Employee list locators
-    readonly employeeNameSearch: Locator;
-    readonly searchButton: Locator;
-    readonly employeeRows: Locator;
-    readonly successMessage: Locator;
+    this.employeeNameSearch = page.getByPlaceholder("Type for hints...").first();
+    this.searchButton = page.getByRole("button", { name: "Search" });
+    this.employeeRows = page.getByRole("row");
+    this.successMessage = page.getByText("Successfully Saved");
+  }
 
-    constructor(page: Page) {
-        this.page = page;
+  async navigateToPIM(): Promise<void> {
+    await this.page.getByRole("link", { name: "PIM" }).click();
+  }
 
-        // Employee form
-        this.firstNameInput = page.getByRole('textbox', {
-            name: 'First Name'
-        });
+  async navigateToAddEmployee(): Promise<void> {
+    await this.page.getByRole("link", { name: "Add Employee" }).click();
+  }
 
-        this.middleNameInput = page.getByRole('textbox', {
-            name: 'Middle Name'
-        });
+  async navigateToEmployeeList(): Promise<void> {
+    await this.page.getByRole("link", { name: "Employee List" }).click();
+  }
 
-        this.lastNameInput = page.getByRole('textbox', {
-            name: 'Last Name'
-        });
+  async addEmployee(
+    firstName: string,
+    lastName: string,
+    employeeId: string,
+    middleName?: string,
+  ): Promise<void> {
+    await this.fillEmployeeForm(firstName, lastName, employeeId, middleName);
+    await this.saveButton.click();
+  }
 
-        this.employeeIdInput = page
-            .locator('.oxd-input-group')
-            .filter({ hasText: 'Employee Id' })
-            .getByRole('textbox');
-
-        this.saveButton = page.getByRole('button', {
-            name: 'Save'
-        });
-
-        this.fieldErrorMessages = page.locator(
-            '.oxd-input-field-error-message'
-        );
-
-        // Employee list
-        this.employeeNameSearch = page.getByPlaceholder(
-            'Type for hints...'
-        ).first();
-
-        this.searchButton = page.getByRole('button', {
-            name: 'Search'
-        });
-
-        this.employeeRows = page.getByRole('row');
-
-        // Success notification
-        this.successMessage = page.getByText(
-            'Successfully Saved'
-        );
+  async fillEmployeeForm(
+    firstName: string,
+    lastName: string,
+    employeeId: string,
+    middleName?: string,
+  ): Promise<void> {
+    await this.firstNameInput.fill(firstName);
+    if (middleName !== undefined) {
+      await this.middleNameInput.fill(middleName);
     }
+    await this.lastNameInput.fill(lastName);
+    await this.employeeIdInput.fill(employeeId);
+  }
 
-    // Navigate to PIM
-    async navigateToPIM(): Promise<void> {
-        await this.page.getByRole('link', {
-            name: 'PIM'
-        }).click();
-    }
+  async searchEmployee(employeeName: string): Promise<void> {
+    await this.employeeNameSearch.fill(employeeName);
+    await this.page
+      .locator(".oxd-autocomplete-option")
+      .filter({ hasText: employeeName })
+      .click();
+    await this.searchButton.click();
+  }
 
-    // Navigate to Add Employee
-    async navigateToAddEmployee(): Promise<void> {
-        await this.page.getByRole('link', {
-            name: 'Add Employee'
-        }).click();
-    }
+  getEmployeeRowById(employeeId: string): Locator {
+    return this.employeeRows.filter({
+      has: this.page.getByRole("cell", { name: employeeId, exact: true }),
+    });
+  }
 
-    // Add employee
-    async addEmployee(
-        firstName: string,
-        lastName: string,
-        employeeId: string,
-        middleName?: string,
-    ): Promise<void> {
-
-        await this.firstNameInput.fill(firstName);
-
-        if (middleName !== undefined) {
-            await this.middleNameInput.fill(middleName);
-        }
-
-        await this.lastNameInput.fill(lastName);
-
-        await this.employeeIdInput.fill(employeeId);
-
-        await this.saveButton.click();
-    }
-
-    // Navigate to Employee List
-    async navigateToEmployeeList(): Promise<void> {
-        await this.page.getByRole('link', {
-            name: 'Employee List'
-        }).click();
-    }
-
-    // Search for employee
-    async searchEmployee(employeeName: string): Promise<void> {
-        await this.employeeNameSearch.fill(employeeName);
-        await this.searchButton.click();
-    } 
-
-    // Return matching employee row
-    getEmployeeRow(employeeName: string): Locator {
-        return this.employeeRows.filter({
-            hasText: employeeName
-        });
-    }
-
-    getRequiredNameError(field: 'firstName' | 'lastName'): Locator {
-        const input = field === 'firstName' ? this.firstNameInput : this.lastNameInput;
-
-        return this.page
-            .locator('.oxd-input-group')
-            .filter({ has: input })
-            .getByText('Required');
-    }
+  getRequiredNameError(field: "firstName" | "lastName"): Locator {
+    const input = field === "firstName" ? this.firstNameInput : this.lastNameInput;
+    return this.page
+      .locator(".oxd-input-group")
+      .filter({ has: input })
+      .getByText("Required");
+  }
 }
