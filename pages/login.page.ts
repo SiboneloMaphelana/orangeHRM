@@ -26,6 +26,12 @@ export class LoginPage {
     await this.loginButton.click();
   };
 
+  async logout() {
+    await this.page.locator(".oxd-userdropdown-tab").click();
+    await this.page.getByRole("menuitem", { name: "Logout" }).click();
+    await this.username.waitFor({ state: "visible" });
+  }
+
   async getErrorMessage() {
     return this.errorMessage.textContent();
   };

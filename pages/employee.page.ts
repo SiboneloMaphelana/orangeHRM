@@ -1,5 +1,5 @@
 
-import { Page, Locator } from '@playwright/test';
+import { expect, Page, Locator } from '@playwright/test';
 
 export class EmployeePage {
     readonly page: Page;
@@ -82,8 +82,8 @@ export class EmployeePage {
     async addEmployee(
         firstName: string,
         lastName: string,
+        employeeId: string,
         middleName?: string,
-        employeeId?: string
     ): Promise<void> {
 
         await this.firstNameInput.fill(firstName);
@@ -94,9 +94,7 @@ export class EmployeePage {
 
         await this.lastNameInput.fill(lastName);
 
-        if (employeeId !== undefined) {
-            await this.employeeIdInput.fill(employeeId);
-        }
+        await this.employeeIdInput.fill(employeeId);
 
         await this.saveButton.click();
     }
@@ -112,7 +110,7 @@ export class EmployeePage {
     async searchEmployee(employeeName: string): Promise<void> {
         await this.employeeNameSearch.fill(employeeName);
         await this.searchButton.click();
-    }
+    } 
 
     // Return matching employee row
     getEmployeeRow(employeeName: string): Locator {
