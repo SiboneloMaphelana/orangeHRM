@@ -29,30 +29,20 @@ export default defineConfig({
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     /* Base URL to use in actions like `await page.goto('')`. */
-    baseURL: 'https://opensource-demo.orangehrmlive.com',
+    baseURL: 'https://opensource-demo.orangehrmlive.com/web/index.php/auth/login',
 
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     trace: 'on-first-retry',
+    screenshot: 'only-on-failure',
+    video: 'retain-on-failure',
   },
 
   /* Configure projects for major browsers */
   projects: [
     {
-      name: 'setup',
-      testMatch: /auth\.setup\.ts/,
-    },
-    {
-      name: 'login',
-      testMatch: /auth\/login\.spec\.ts/,
-      use: { ...devices['Desktop Chrome'] },
-    },
-    {
-      name: 'pim',
-      testMatch: /PIM\/employee-crud\.spec\.ts/,
-      dependencies: ['setup'],
+      name: 'chromium',
       use: {
         ...devices['Desktop Chrome'],
-        storageState: authFile,
       },
     },
 
